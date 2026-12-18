@@ -1,5 +1,28 @@
 # The Sunken Noon — A Duel Beneath the Sun
 
+Descend to a drowned court where noon never ended. You are the last
+diver with a lit pearl; Oro, the crowned deep, wants the light back.
+Every card is a breath, every chain of one suit a bell rung underwater.
+
+## How a dive plays
+
+- Draw five cards and spend three energy each turn.
+- Read Oro's intent before you commit your Ward.
+- Chain cards of one suit: Resonance adds piercing damage.
+- Burn and poison strike before the counterattack lands.
+- Win by bringing Oro to zero before your own light fails.
+
+## Accessibility layer
+
+- Press **L** for the diver's journal of tactical reminders.
+- Press **C** to toggle a higher-contrast presentation.
+- Press **+** or **−** to scale the interface text.
+- Reduced-motion preferences are honoured automatically.
+- Preferences persist locally; no account and no network are needed.
+
+The whole game is one offline HTML file: open `game/index.html`
+in a desktop browser and play with mouse or keyboard.
+
 [![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/yun776624951/emberfall/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard)
 [![reward](https://make.fun/badge/best-card-game-20261218-0000/yun776624951/emberfall/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
