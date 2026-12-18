@@ -1,0 +1,9 @@
+out/
+node_modules/
+.env
+*.key
+*wallet*
+*keypair*
+transcripts*.tar.gz
+*.tar.gz
+.makefun/*.local.json
