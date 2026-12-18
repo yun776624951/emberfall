@@ -1,4 +1,4 @@
-// The Tide Keeps the Last Light (Node 22, standard library only).
+// The Sunken Noon (Node 22, standard library only).
 // Copies game/ and screenshots/ beside this file to the output directory and
 // writes dossier.json with the vendored make.fun library (vendor/makefun-game.ts,
 // copied unchanged from the official kit). The game itself is game/index.html:
