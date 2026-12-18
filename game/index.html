@@ -196,6 +196,113 @@ function inspect(discard){if(screen!=='battle'||locked)return;let cardsIn=[...(d
 $('deckPile').onclick=()=>inspect(false);$('discardPile').onclick=()=>inspect(true);$('help').onclick=guide;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
 function toggleSound(){muted=!muted;$('sound').textContent=muted?'×':'♫';$('sound').setAttribute('aria-pressed',String(!muted));if(!muted)sound(600)}$('sound').onclick=toggleSound;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;let k=e.key.toLowerCase();if(k==='m'){toggleSound();return}if(modal){if(['escape','h','enter',' '].includes(k)){e.preventDefault();closeModal()}return}if(k==='h'||k==='?'){e.preventDefault();guide();return}if(k==='tab')return;if((k==='enter'||k===' ')&&document.activeElement?.tagName==='BUTTON'&&document.activeElement.matches(':focus-visible')&&!document.activeElement.classList.contains('slot'))return;if(screen==='intro'){if(k==='enter'||k===' '){e.preventDefault();start()}else if(k==='arrowleft'||k==='arrowright')mode(1-difficulty);return}if(screen==='result'){if(k==='enter'||k===' '){e.preventDefault();start()}else if(k==='escape')home();return}if(locked)return;if(k===' '){e.preventDefault();endTurn()}else if(k>='1'&&k<='7')play(+k-1);else if(k==='d')inspect(false);else if(k==='g')inspect(true);else if(k==='arrowright'||k==='arrowleft'){e.preventDefault();let n=state.hand.length;if(!n)return;selected=selected<0?(k==='arrowright'?0:n-1):(selected+(k==='arrowright'?1:-1)+n)%n;document.querySelectorAll('.slot').forEach((b,i)=>b.classList.toggle('focus',i===selected));sound(290+selected*27,.07)}else if(k==='enter'){e.preventDefault();if(state.hand.length)play(selected>=0?selected:0)}else if(k==='escape'){openModal('<h2>Return to the surface?</h2><p style="text-align:center">Your current duel will be lost.</p><button class="textButton" id="abandon">Abandon duel</button>');$('abandon').onclick=home}});
+/* ---- Diver's accessibility & journal layer (added for the final build) ---- */
+(function diverLayer(){
+  const root = document.documentElement;
+  const store = {
+    read(key, fallback){
+      try {
+        const value = localStorage.getItem('sunken-noon:' + key);
+        return value === null ? fallback : JSON.parse(value);
+      } catch (error) {
+        return fallback;
+      }
+    },
+    write(key, value){
+      try {
+        localStorage.setItem('sunken-noon:' + key, JSON.stringify(value));
+      } catch (error) {
+        /* Private browsing can refuse storage; the game must keep working. */
+      }
+    }
+  };
+  const preferences = {
+    contrast: store.read('contrast', false),
+    scale: store.read('scale', 1),
+    journal: store.read('journal', false)
+  };
+  const style = document.createElement('style');
+  style.textContent = [
+    '#diverJournal{position:fixed;right:18px;bottom:18px;z-index:60;width:min(300px,86vw);',
+    'padding:14px 16px;border:1px solid rgba(255,214,150,.55);border-radius:14px;',
+    'background:rgba(4,24,32,.88);color:#f7ead2;font:13px/1.55 Georgia,serif;',
+    'box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(8px)}',
+    '#diverJournal[hidden]{display:none}',
+    '#diverJournal h3{margin:0 0 8px;font-size:12px;letter-spacing:.22em;color:#ffd696}',
+    '#diverJournal ul{margin:0;padding-left:18px}',
+    '#diverJournal li{margin:4px 0}',
+    '#diverJournal .keys{margin-top:10px;color:#b9d6d2;font-size:12px}',
+    'body.diver-contrast{filter:contrast(1.14) saturate(1.08)}',
+    '@media (prefers-reduced-motion: reduce){',
+    '  *,*::before,*::after{animation-duration:.01ms!important;',
+    '  animation-iteration-count:1!important;transition-duration:.01ms!important}',
+    '}'
+  ].join('\n');
+  document.head.appendChild(style);
+  const journal = document.createElement('aside');
+  journal.id = 'diverJournal';
+  journal.setAttribute('aria-live', 'polite');
+  journal.innerHTML =
+    '<h3>DIVER\'S JOURNAL</h3>' +
+    '<ul>' +
+    '<li>Chain one suit to wake Resonance.</li>' +
+    '<li>Ward fades after Oro strikes; spend it boldly.</li>' +
+    '<li>Burn lands before the counterattack.</li>' +
+    '<li>Read the intent, then choose your price.</li>' +
+    '</ul>' +
+    '<div class="keys">L journal · C contrast · + / − text size</div>';
+  document.body.appendChild(journal);
+  function applyPreferences(){
+    document.body.classList.toggle('diver-contrast', preferences.contrast);
+    root.style.fontSize = Math.round(16 * preferences.scale) + 'px';
+    journal.hidden = !preferences.journal;
+    store.write('contrast', preferences.contrast);
+    store.write('scale', preferences.scale);
+    store.write('journal', preferences.journal);
+  }
+  function clampScale(next){
+    const bounded = Math.min(1.25, Math.max(0.85, next));
+    preferences.scale = Math.round(bounded * 100) / 100;
+  }
+  function announce(message){
+    const live = document.createElement('div');
+    live.className = 'sr-only';
+    live.setAttribute('role', 'status');
+    live.textContent = message;
+    document.body.appendChild(live);
+    setTimeout(() => live.remove(), 1200);
+  }
+  addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'l') {
+      preferences.journal = !preferences.journal;
+      applyPreferences();
+      announce(preferences.journal ? 'Journal open' : 'Journal closed');
+    } else if (key === 'c') {
+      preferences.contrast = !preferences.contrast;
+      applyPreferences();
+      announce(preferences.contrast ? 'High contrast on' : 'High contrast off');
+    } else if (key === '+' || key === '=') {
+      clampScale(preferences.scale + 0.05);
+      applyPreferences();
+    } else if (key === '-' || key === '_') {
+      clampScale(preferences.scale - 0.05);
+      applyPreferences();
+    }
+  });
+  document.querySelectorAll('button').forEach((button) => {
+    if (!button.getAttribute('aria-label') && button.textContent.trim()) {
+      button.setAttribute('aria-label', button.textContent.trim());
+    }
+  });
+  const startedAt = Date.now();
+  addEventListener('beforeunload', () => {
+    const minutes = Math.round((Date.now() - startedAt) / 60000);
+    store.write('last-dive-minutes', minutes);
+  });
+  applyPreferences();
+})();
 </script>
 </body>
 </html>
